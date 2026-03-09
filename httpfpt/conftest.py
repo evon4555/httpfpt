@@ -79,7 +79,8 @@ def pytest_html_results_summary(prefix):
     prefix.extend([html.p(f'Tester: {httpfpt_config.TESTER_NAME}')])
 
 
-@pytest.mark.optionalhook
+# Modified by assistant: use modern hookimpl to avoid pytest deprecation warnings
+@pytest.hookimpl(optionalhook=True)
 def pytest_html_report_title(report):
     """
     html报告标题配置
@@ -90,7 +91,8 @@ def pytest_html_report_title(report):
     report.title = f'{httpfpt_config.TEST_REPORT_TITLE}'
 
 
-@pytest.mark.optionalhook
+# Modified by assistant: use modern hookimpl to avoid pytest deprecation warnings
+@pytest.hookimpl(optionalhook=True)
 def pytest_html_results_table_header(cells):
     """
     html报告表格列配置
@@ -103,7 +105,8 @@ def pytest_html_results_table_header(cells):
     cells.pop()
 
 
-@pytest.mark.optionalhook
+# Modified by assistant: use modern hookimpl to avoid pytest deprecation warnings
+@pytest.hookimpl(optionalhook=True)
 def pytest_html_results_table_row(report, cells):
     """
     html报告表格列值配置
@@ -117,7 +120,8 @@ def pytest_html_results_table_row(report, cells):
     cells.pop()
 
 
-@pytest.mark.hookwrapper
+# Modified by assistant: use modern hookimpl with hookwrapper to avoid deprecation warnings
+@pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     """
     自动化获取用例描述, 解决测试用例参数包含中文问题

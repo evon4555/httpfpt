@@ -1,0 +1,109 @@
+# EXAMPLE FILE - created by assistant
+# Ticket flow example: single-step APIs + E2E step that chains them via `setup`.
+config:
+  allure:
+    epic: ticket-system
+    feature: ticket-flow
+    story: query -> buy -> pay -> review 演示
+  request:
+    env: dev.env
+    timeout: 10
+  module: ticket
+
+test_steps:
+  - name: 查询票
+    case_id: ticket_query
+    description: 查询单张票并提取 ticketId
+    request:
+      method: GET
+      url: /posts/1
+      headers:
+      params:
+      body_type:
+      body:
+      files:
+    teardown:
+      - extract:
+          key: ticketId
+          type: cache
+          jsonpath: "$.json.id"
+      - assert: "assert 200 == pm.response.get('status_code')"
+
+  - name: 购买票
+    case_id: ticket_buy
+    description: 使用上一步 ticketId 创建订单并提取 orderId
+    request:
+      method: POST
+      url: /posts
+      headers:
+      params:
+      body_type: json
+      body:
+        ticketId: $ticketId
+        userId: 1
+      files:
+    teardown:
+      - extract:
+          key: orderId
+          type: cache
+          jsonpath: "$.json.id"
+      - assert: "assert 201 == pm.response.get('status_code')"
+
+  - name: 完成支付
+    case_id: ticket_payment
+    description: 对订单执行支付并提取 paymentId
+    request:
+      method: POST
+      url: /posts
+      headers:
+      params:
+      body_type: json
+      body:
+        orderId: $orderId
+        amount: 100
+      files:
+    teardown:
+      - extract:
+          key: paymentId
+          type: cache
+          jsonpath: "$.json.id"
+      - assert: "assert 201 == pm.response.get('status_code')"
+
+  - name: 订单评价
+    case_id: ticket_review
+    description: 提交订单评价
+    request:
+      method: POST
+      url: /posts
+      headers:
+      params:
+      body_type: json
+      body:
+        orderId: $orderId
+        review: good
+      files:
+    teardown:
+      - assert: "assert 201 == pm.response.get('status_code')"
+
+  - name: "E2E: query->buy->pay->review"
+    case_id: ticket_e2e
+    description: "Chain query, buy, pay and review into an E2E flow"
+    request:
+      method: GET
+      url: /posts/1
+      headers:
+      params:
+      body_type:
+      body:
+      files:
+    setup:
+      - testcase: ticket_query
+      - testcase:
+          case_id: ticket_buy
+          response:
+            - key: orderId
+              jsonpath: "$.json.id"
+      - testcase: ticket_payment
+      - testcase: ticket_review
+    teardown:
+      - assert: "assert 200 == pm.response.get('status_code')"

@@ -1,0 +1,34 @@
+# EXAMPLE FILE - created by assistant
+# This is a demo test case (single API) used for learning and testing.
+config:
+  allure:
+    epic: demo接口
+    feature: demo模块
+    story: 简单 GET 演示
+  request:
+    env: dev.env
+    headers:
+    timeout: 10
+    verify: False
+    redirects: True
+    proxies:
+      http:
+      https:
+    retry:
+  module: demo
+
+test_steps:
+  - name: 获取 post 1
+    case_id: demo_get_001
+    description: 从 jsonplaceholder 获取帖子 1
+    is_run:
+    request:
+      method: GET
+      url: /posts/1
+      params:
+      headers:
+      body_type:
+      body:
+      files:
+    teardown:
+      - assert: "assert 200 == pm.response.get('status_code')"
